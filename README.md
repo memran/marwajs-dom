@@ -9,7 +9,7 @@ Fluent, **single-word**, chainable DOM utilities — plus optional add-ons for a
 
 ESM + IIFE builds, TypeScript, zero deps, tree-shake friendly.
 
-[Live demo](https://memran.github.io/marwajs-dom/examples/) · [Coming from jQuery?](docs/jquery-migration.md)
+[Live demo](https://memran.github.io/marwajs-dom/examples/) · [Recipes](docs/recipes.md) · [Coming from jQuery?](docs/jquery-migration.md)
 
 ---
 
@@ -304,6 +304,62 @@ api.base("https://other.com")           // change base URL
 api.timeout(5000)                       // change timeout (ms)
 api.abort()                             // abort all pending requests
 ```
+
+---
+
+## Framework adapters
+
+Subpath exports wrap the same `Dom` for component frameworks. They are
+optional entry points: bring your own framework, the core package stays
+dependency-free. More end-to-end patterns live in [docs/recipes.md](docs/recipes.md).
+
+### React - `marwajs-dom/react`
+
+```tsx
+import { useEffect } from "react";
+import { useDom } from "marwajs-dom/react";
+
+function Card() {
+  const [ref, $] = useDom<HTMLDivElement>();
+  useEffect(() => {
+    $.find(".title").text("Hello");
+  }, [$]);
+  return (
+    <div ref={ref}>
+      <h2 className="title" />
+    </div>
+  );
+}
+```
+
+### Vue - `marwajs-dom/vue`
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { useDom } from "marwajs-dom/vue";
+
+const el = ref(null);
+const $ = useDom(el); // computed<Dom>
+</script>
+
+<template>
+  <div ref="el" />
+</template>
+```
+
+### Svelte - `marwajs-dom/svelte`
+
+```svelte
+<script>
+  import { domAction } from "marwajs-dom/svelte";
+</script>
+
+<div use:domAction={(d) => d.on("click", handle)}>Click me</div>
+```
+
+The callback may return a cleanup, which runs before the next `update` or on
+`destroy`.
 
 ---
 

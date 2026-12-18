@@ -38,6 +38,18 @@
       "types": "./dist/net.d.ts",
       "import": "./dist/net.js"
     },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./svelte": {
+      "types": "./dist/svelte.d.ts",
+      "import": "./dist/svelte.js"
+    },
+    "./vue": {
+      "types": "./dist/vue.d.ts",
+      "import": "./dist/vue.js"
+    },
     "./package.json": "./package.json"
   },
   "unpkg": "./dist/marwajs.iife.js",
@@ -62,15 +74,35 @@
   },
   "devDependencies": {
     "@types/node": "^22.19.17",
+    "@types/react": "^19.3.4",
     "@typescript-eslint/eslint-plugin": "^8.58.1",
     "@typescript-eslint/parser": "^8.58.1",
     "esbuild": "^0.28.2",
     "eslint": "^9.10.0",
     "happy-dom": "^21.0.4",
     "prettier": "^3.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "rimraf": "^6.0.1",
     "typescript": "^5.6.3",
-    "vitest": "^4.1.4"
+    "vitest": "^4.1.4",
+    "vue": "^3.5.48"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "svelte": ">=4",
+    "vue": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=18"
