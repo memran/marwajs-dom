@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 const { mockFetch } = vi.hoisted(() => {
   const mock = vi.fn();
@@ -170,6 +170,47 @@ describe("net()", () => {
         expect.any(String),
         expect.not.objectContaining({ mode: "no-cors" }),
       );
+    });
+  });
+
+  describe("timeout & abort", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("keeps the timeout working when the caller passes a signal", async () => {
+      vi.useFakeTimers();
+      mockFetch.mockImplementation(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () =>
+              reject(new DOMException("Aborted", "AbortError")),
+            );
+          }),
+      );
+      const api = net("https://api.example.com", { timeout: 50 });
+      let outcome = "pending";
+      api
+        .get("/slow", undefined, { signal: new AbortController().signal })
+        .then(
+          () => (outcome = "resolved"),
+          () => (outcome = "rejected"),
+        );
+      await vi.advanceTimersByTimeAsync(100);
+      expect(outcome).toBe("rejected");
+    });
+  });
+
+  describe("request bodies", () => {
+    it("passes URLSearchParams and binary bodies through untouched", async () => {
+      const api = net("https://api.example.com");
+      const form = new URLSearchParams({ a: "1" });
+      await api.post("/form", form);
+      expect((mockFetch.mock.calls[0][1] as RequestInit).body).toBe(form);
+
+      const bytes = new Uint8Array([1, 2, 3]);
+      await api.post("/bin", bytes);
+      expect((mockFetch.mock.calls[1][1] as RequestInit).body).toBe(bytes);
     });
   });
 });

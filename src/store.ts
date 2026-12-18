@@ -37,13 +37,6 @@ export function store(scope: Scope = "local", ns = ""): Store {
       return safe(() => {
         const v = R.getItem(keyOf(key));
         if (v == null) return fallback ?? null;
-        if (typeof v === "string" && !v.startsWith("{")) {
-          try {
-            return JSON.parse(v) as T;
-          } catch {
-            return v as unknown as T;
-          }
-        }
         try {
           return JSON.parse(v) as T;
         } catch {
@@ -52,14 +45,7 @@ export function store(scope: Scope = "local", ns = ""): Store {
       }, fallback ?? null);
     },
     set<T = unknown>(key: string, value: T) {
-      safe(
-        () =>
-          R.setItem(
-            keyOf(key),
-            typeof value === "string" ? value : JSON.stringify(value),
-          ),
-        undefined,
-      );
+      safe(() => R.setItem(keyOf(key), JSON.stringify(value)), undefined);
       return this;
     },
     rm(key: string) {

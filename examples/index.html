@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>marwajs-dom — Interactive Demo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>marwajs-dom — workbench</title>
     <style>
       *,
       *::before,
@@ -11,1205 +12,1208 @@
       }
 
       :root {
-        --bg: #0f0f1a;
-        --surface: #1a1a2e;
-        --surface2: #16213e;
-        --border: #2a2a4a;
-        --accent: #6c5ce7;
-        --accent2: #a29bfe;
-        --green: #00cec9;
-        --red: #ff6b6b;
-        --yellow: #feca57;
-        --text: #d1d1e9;
-        --muted: #6c6c8a;
-        --code-bg: #0d0d1a;
+        --paper: #f1f2ed;
+        --surface: #fbfbf8;
+        --surface-2: #e8eae3;
+        --ink: #191c1a;
+        --muted: #66706a;
+        --dim: #8a938c;
+        --line: rgba(25, 28, 26, 0.14);
+        --line-soft: rgba(25, 28, 26, 0.08);
+        --accent: #237a4b;
+        --accent-soft: rgba(35, 122, 75, 0.1);
+        --terminal: #121513;
+        --terminal-line: #242a26;
+        --term-ink: #d8ded8;
+        --term-dim: #7d877f;
+        --ok: #8bd49c;
+        --warn: #e3c06b;
+        --err: #f08a7e;
+        --mono:
+          "Cascadia Code", "Fira Code", ui-monospace, "SF Mono", Consolas,
+          monospace;
+        --sans:
+          "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system,
+          sans-serif;
+        --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+        --dur: 120ms;
+      }
+
+      html {
+        color-scheme: light;
       }
 
       body {
         margin: 0;
-        font-family: "Segoe UI", system-ui, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        min-height: 100vh;
-        line-height: 1.6;
-      }
-
-      header {
-        background: var(--surface);
-        border-bottom: 1px solid var(--border);
-        padding: 1.5rem 2rem;
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-      }
-
-      h1 {
-        margin: 0;
-        font-size: 1.5rem;
-        background: linear-gradient(135deg, var(--accent), var(--accent2));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-      }
-
-      .badge {
-        font-size: 0.75rem;
-        background: var(--accent);
-        color: #fff;
-        padding: 0.15rem 0.5rem;
-        border-radius: 4px;
-      }
-
-      main {
-        display: grid;
-        grid-template-columns: 1fr 320px;
-        gap: 1.5rem;
-        padding: 1.5rem 2rem;
-        max-width: 1400px;
-        margin: 0 auto;
-      }
-
-      .left-panel {
-        position: sticky;
-        top: 1.5rem;
-        height: fit-content;
-      }
-
-      .right-panel {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-        overflow-y: auto;
-        max-height: calc(100vh - 4rem);
-      }
-
-      @media (max-width: 900px) {
-        main {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      .left-panel {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-        overflow-y: auto;
-        max-height: calc(100vh - 4rem);
-      }
-
-      .right-panel {
-        position: sticky;
-        top: 1.5rem;
-        height: fit-content;
-      }
-
-      section {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 1.25rem;
-        margin-bottom: 1.5rem;
-      }
-
-      h2 {
-        margin: 0 0 1rem;
-        font-size: 0.85rem;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--muted);
-        border-bottom: 1px solid var(--border);
-        padding-bottom: 0.5rem;
-      }
-
-      .demo-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-        gap: 0.5rem;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 14px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
       }
 
       button,
-      .btn {
-        background: var(--surface2);
-        border: 1px solid var(--border);
-        color: var(--text);
-        padding: 0.4rem 0.85rem;
-        border-radius: 6px;
+      input {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
         cursor: pointer;
-        font-size: 0.82rem;
-        font-family: inherit;
-        transition:
-          background 0.15s,
-          border-color 0.15s,
-          color 0.15s;
-        min-width: 44px;
       }
 
-      button:hover,
-      .btn:hover {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #fff;
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
       }
 
-      button:active {
-        transform: scale(0.97);
-      }
-
-      input,
-      select {
-        background: var(--code-bg);
-        border: 1px solid var(--border);
-        color: var(--text);
-        padding: 0.35rem 0.65rem;
-        border-radius: 6px;
-        font-size: 0.82rem;
-        font-family: inherit;
-        outline: none;
-        width: 100%;
-      }
-
-      input:focus,
-      select:focus {
-        border-color: var(--accent);
-      }
-
-      /* ---- Live playground ---- */
-      #playground {
-        background: var(--code-bg);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        min-height: 120px;
-        max-height: 300px;
-        overflow: auto;
-        padding: 1rem;
-        font-size: 0.85rem;
-        position: relative;
-      }
-
-      #playground .el {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 8px 16px;
-        background: var(--surface2);
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        margin: 4px;
-        font-size: 0.8rem;
-        cursor: default;
-        transition: all 0.2s;
-        user-select: none;
-      }
-
-      #playground .el.highlight {
-        background: var(--accent);
-        border-color: var(--accent2);
-        color: #fff;
-        transform: scale(1.05);
-      }
-
-      #playground .el.hidden-el {
-        display: none;
-      }
-
-      #log {
-        background: var(--code-bg);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 0.75rem;
-        font-family: "Fira Code", "Cascadia Code", monospace;
-        font-size: 0.75rem;
-        color: var(--green);
-        max-height: 180px;
-        overflow: auto;
-        margin-top: 1rem;
-      }
-
-      #log .entry {
-        padding: 0.15rem 0;
-        border-bottom: 1px solid var(--border);
+      /* ---- header ---- */
+      .top {
         display: flex;
-        gap: 0.5rem;
+        align-items: center;
+        gap: 16px;
+        height: 56px;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--line);
       }
 
-      #log .entry:last-child {
-        border-bottom: none;
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        font-family: var(--mono);
+        font-size: 14px;
+        font-weight: 600;
       }
-      #log .ts {
+
+      .brand .mark {
+        color: var(--accent);
+      }
+
+      .top .meta {
+        font-family: var(--mono);
+        font-size: 12px;
         color: var(--muted);
-        min-width: 30px;
-      }
-      #log .msg {
-        color: var(--text);
-      }
-      #log .ok {
-        color: var(--green);
-      }
-      #log .err {
-        color: var(--red);
-      }
-      #log .warn {
-        color: var(--yellow);
       }
 
-      /* ---- Store & Net panels ---- */
-      .kv {
+      .top .meta:last-child {
+        margin-left: auto;
+        color: var(--dim);
+      }
+
+      /* ---- shell ---- */
+      .shell {
         display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 0.3rem 0.75rem;
-        font-size: 0.82rem;
-        margin-bottom: 0.5rem;
+        grid-template-columns: 232px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px;
       }
 
-      .kv .key {
-        color: var(--accent2);
-        font-family: monospace;
-      }
-      .kv .val {
-        color: var(--text);
-        font-family: monospace;
-        word-break: break-all;
-      }
-
-      .panel-row {
+      /* ---- section tabs ---- */
+      .sections {
         display: flex;
-        gap: 0.5rem;
+        flex-direction: column;
+        gap: 2px;
+        position: sticky;
+        top: 80px;
+      }
+
+      .tab {
+        display: grid;
+        grid-template-columns: 1ch 1fr auto;
+        gap: 8px;
         align-items: center;
-        flex-wrap: wrap;
-        margin-bottom: 0.5rem;
-      }
-
-      /* ---- Net output ---- */
-      #net-output {
-        background: var(--code-bg);
-        border: 1px solid var(--border);
+        padding: 8px 12px;
+        border: 1px solid transparent;
         border-radius: 8px;
-        padding: 0.75rem;
-        font-family: monospace;
-        font-size: 0.78rem;
-        min-height: 80px;
-        white-space: pre-wrap;
-        color: var(--text);
+        background: transparent;
+        text-align: left;
+        font-size: 13px;
+        color: var(--muted);
+        transition:
+          background-color var(--dur) var(--ease),
+          color var(--dur) var(--ease),
+          border-color var(--dur) var(--ease);
       }
 
-      #net-output .status-2xx {
-        color: var(--green);
-      }
-      #net-output .status-4xx {
-        color: var(--yellow);
-      }
-      #net-output .status-err {
-        color: var(--red);
+      .tab:hover {
+        background: var(--surface-2);
+        color: var(--ink);
       }
 
-      /* ---- fx demo ---- */
-      #box {
-        width: 60px;
-        height: 60px;
-        background: var(--accent);
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.75rem;
-        color: #fff;
-        cursor: pointer;
-        position: relative;
-      }
-
-      #box:hover {
-        opacity: 0.85;
-      }
-
-      /* ---- Scroll bar ---- */
-      ::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-      }
-      ::-webkit-scrollbar-track {
+      .tab[aria-selected="true"] {
         background: var(--surface);
+        border-color: var(--line);
+        color: var(--ink);
       }
-      ::-webkit-scrollbar-thumb {
-        background: var(--border);
-        border-radius: 3px;
+
+      .tab .mark {
+        font-family: var(--mono);
+        color: var(--accent);
       }
-      ::-webkit-scrollbar-thumb:hover {
-        background: var(--muted);
+
+      .tab .count {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--dim);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ---- workbench ---- */
+      .workbench {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+      }
+
+      .intro h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+      }
+
+      .intro p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+
+      .panel-head h2 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .panel-head .hint {
+        font-size: 12px;
+        color: var(--dim);
+      }
+
+      .panel-head .ghost {
+        margin-left: auto;
+        padding: 2px 8px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: transparent;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        transition:
+          background-color var(--dur) var(--ease),
+          color var(--dur) var(--ease);
+      }
+
+      .panel-head .ghost:hover {
+        background: var(--surface-2);
+        color: var(--ink);
+      }
+
+      /* ---- playground ---- */
+      #playground {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+        min-height: 88px;
+        padding: 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+
+      #playground .section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding: 12px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      #playground .tag {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--dim);
+      }
+
+      .el {
+        padding: 4px 8px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font-family: var(--mono);
+        font-size: 12px;
+        transition:
+          background-color var(--dur) var(--ease),
+          border-color var(--dur) var(--ease),
+          color var(--dur) var(--ease);
+      }
+
+      .el.highlight {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+      }
+
+      .el.active {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .el.red {
+        color: #a33333;
+      }
+
+      .el.blue {
+        color: #23608a;
+      }
+
+      #box {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #fff;
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+
+      /* ---- controls ---- */
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .controls button {
+        padding: 6px 10px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        font-family: var(--mono);
+        font-size: 12px;
+        transition:
+          background-color var(--dur) var(--ease),
+          border-color var(--dur) var(--ease),
+          transform 80ms var(--ease);
+      }
+
+      .controls button:hover {
+        background: var(--surface-2);
+        border-color: var(--ink);
+      }
+
+      .controls button:active {
+        transform: translateY(1px);
+      }
+
+      .controls input {
+        min-width: 160px;
+        padding: 6px 10px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+
+      .controls input::placeholder {
+        color: var(--dim);
+      }
+
+      /* ---- log ---- */
+      .log {
+        overflow: auto;
+        padding: 8px 12px;
+        background: var(--terminal);
+        border: 1px solid var(--terminal-line);
+        border-radius: 12px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--term-ink);
+      }
+
+      .log:empty::before {
+        content: "no entries yet - run a control";
+        display: block;
+        padding: 8px 0;
+        color: var(--term-dim);
+      }
+
+      .entry {
+        display: grid;
+        grid-template-columns: 64px 1ch 1fr;
+        gap: 8px;
+        padding: 4px 0;
+        border-bottom: 1px solid var(--terminal-line);
+      }
+
+      .entry:last-child {
+        border-bottom: 0;
+      }
+
+      .entry .time {
+        color: var(--term-dim);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .entry .prompt {
+        color: var(--term-dim);
+      }
+
+      .entry .msg {
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .entry.ok .msg {
+        color: var(--ok);
+      }
+
+      .entry.warn .msg {
+        color: var(--warn);
+      }
+
+      .entry.err .msg {
+        color: var(--err);
+      }
+
+      .entry.info .msg {
+        color: var(--term-ink);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+
+      @media (max-width: 860px) {
+        .shell {
+          grid-template-columns: 1fr;
+          gap: 16px;
+          padding: 16px;
+        }
+
+        .sections {
+          position: static;
+          flex-direction: row;
+          gap: 4px;
+          overflow-x: auto;
+          padding-bottom: 4px;
+        }
+
+        .tab {
+          white-space: nowrap;
+        }
+
+        .top {
+          padding: 0 16px;
+        }
+
+        .top .meta {
+          display: none;
+        }
       }
     </style>
   </head>
 
   <body>
-    <header>
-      <h1>marwajs-dom</h1>
-      <span class="badge">Interactive Demo</span>
+    <header class="top">
+      <div class="brand"><span class="mark">›</span>marwajs-dom</div>
+      <div class="meta">dom · fx · store · net</div>
+      <div class="meta">ESM · zero deps</div>
     </header>
 
-    <main>
-      <!-- ====== LEFT: Playground & Log ====== -->
-      <div class="left-panel">
-        <!-- Live playground & Log -->
-        <section class="sticky-top">
-          <h2>Playground &amp; Log</h2>
+    <div class="shell">
+      <nav
+        class="sections"
+        id="tabs"
+        role="tablist"
+        aria-label="Demo sections"
+      ></nav>
+
+      <main class="workbench" id="workbench" role="tabpanel">
+        <section class="intro">
+          <h1 id="section-title"></h1>
+          <p id="section-blurb"></p>
+        </section>
+
+        <section>
+          <div class="panel-head">
+            <h2>Playground</h2>
+            <span class="hint">the target of most actions</span>
+          </div>
           <div id="playground">
             <div class="el section">
-              .section
-              <div class="el item highlight" data-id="1" data-user="alice">
+              <span class="tag">.section</span>
+              <div class="el item" data-id="1" data-user="alice">
                 .item #1
               </div>
               <div class="el item" data-id="2" data-user="bob">.item #2</div>
-              <div class="el item" data-id="3" data-user="carol">.item #3</div>
+              <div class="el item" data-id="3" data-user="carol">
+                .item #3
+              </div>
               <div class="el sibling">.sibling A</div>
               <div class="el sibling nested">.nested</div>
             </div>
-          </div>
-          <div id="log"></div>
-        </section>
-      </div>
-
-      <!-- ====== RIGHT: Buttons ====== -->
-      <div class="right-panel">
-        <!-- DOM Selection -->
-        <section>
-          <h2>Selection &amp; make()</h2>
-          <div class="demo-grid">
-            <button id="sel-id">#app</button>
-            <button id="sel-class">.item</button>
-            <button id="sel-tag">li</button>
-            <button id="sel-all-items">All items</button>
-            <button id="sel-first">First item</button>
-            <button id="make-div">make("div")</button>
-            <button id="make-p">make("p","hi")</button>
-            <button id="make-ul">make ul+lis</button>
-            <button id="clear-play">clear()</button>
+            <div id="box">fx</div>
           </div>
         </section>
 
-        <!-- Content -->
         <section>
-          <h2>Content — text() / html() / val()</h2>
-          <div class="panel-row">
-            <button id="btn-text">text("Hello")</button>
-            <button id="btn-text-read">text() read</button>
-            <button id="btn-html">html("&lt;b&gt;Bold&lt;/b&gt;")</button>
-            <button id="btn-html-read">html() read</button>
-            <input id="input-val" placeholder="Type input value…" />
-            <button id="btn-val-set">val(input.value)</button>
-            <button id="btn-val-read">val() read</button>
+          <div class="panel-head">
+            <h2>Controls</h2>
+            <span class="hint">each click runs against the playground</span>
           </div>
+          <div id="controls" class="controls"></div>
         </section>
 
-        <!-- Attributes & Data -->
         <section>
-          <h2>Attributes &amp; Data — attr() / data()</h2>
-          <div class="panel-row">
-            <button id="btn-attr-set">attr("data-id","42")</button>
-            <button id="btn-attr-read">attr("data-id")</button>
-            <button id="btn-attr-rm">attr("data-id",null)</button>
-            <button id="btn-data-set">data("user","alice")</button>
-            <button id="btn-data-read">data("user")</button>
-            <button id="btn-data-rm">data("user",null)</button>
-            <button id="btn-attr-multiple">attr({title,rel})</button>
+          <div class="panel-head">
+            <h2>Log</h2>
+            <span class="hint" id="log-count"></span>
+            <button id="log-clear" class="ghost" type="button">clear</button>
           </div>
+          <div id="log" class="log" role="log" aria-live="polite"></div>
         </section>
-
-        <!-- Class -->
-        <section>
-          <h2>Class — class()</h2>
-          <div class="demo-grid">
-            <button id="btn-add">class("active")</button>
-            <button id="btn-remove">class("!active")</button>
-            <button id="btn-toggle">class("?active")</button>
-            <button id="btn-empty">class("")</button>
-            <button id="btn-red">class("red")</button>
-            <button id="btn-blue">class("blue")</button>
-          </div>
-        </section>
-
-        <!-- Styles -->
-        <section>
-          <h2>Styles — css() / show() / hide() / flip()</h2>
-          <div class="panel-row">
-            <button id="btn-css-color">css(color,red)</button>
-            <button id="btn-css-bg">css(background,#6c5ce7)</button>
-            <button id="btn-css-multiple">
-              css({fontSize:18,borderRadius:12})
-            </button>
-            <button id="btn-css-read">css(fontSize) read</button>
-            <button id="btn-show">show()</button>
-            <button id="btn-hide">hide()</button>
-            <button id="btn-flip">flip()</button>
-            <button id="btn-css-rm">css(color,null)</button>
-          </div>
-        </section>
-
-        <!-- Tree -->
-        <section>
-          <h2>
-            Tree — add() / pre() / before() / after() / wrap() / rm() / clone()
-          </h2>
-          <div class="panel-row">
-            <button id="btn-add-el">add(make li)</button>
-            <button id="btn-pre-el">pre(make li)</button>
-            <button id="btn-before">before(make span)</button>
-            <button id="btn-after">after(make span)</button>
-            <button id="btn-wrap">wrap("mark")</button>
-            <button id="btn-unwrap">unwrap()</button>
-            <button id="btn-rm-selected">rm selected</button>
-            <button id="btn-clone">clone() sel</button>
-            <button id="btn-replace">replace()</button>
-            <button id="btn-swap">swap()</button>
-            <button id="btn-empty">empty() app</button>
-          </div>
-        </section>
-
-        <!-- Geometry -->
-        <section>
-          <h2>Geometry — box() / pos()</h2>
-          <div class="panel-row">
-            <button id="btn-box">box() rect</button>
-            <button id="btn-pos-read">pos() read</button>
-            <button id="btn-pos-write">pos(10,10)</button>
-            <button id="btn-pos-move">pos+=20</button>
-          </div>
-        </section>
-
-        <!-- Events -->
-        <section>
-          <h2>Events — on() / off() / once() / onD()</h2>
-          <div class="panel-row">
-            <button id="btn-on">on("click",…)</button>
-            <button id="btn-once">once("click",…)</button>
-            <button id="btn-off">off("click")</button>
-            <button id="btn-fire">fire 5 clicks</button>
-            <span style="font-size: 0.8rem; color: var(--muted)"
-              >Delegated: click any .item below</span
-            >
-          </div>
-        </section>
-
-        <!-- Scroll -->
-        <section>
-          <h2>Scroll — top() / left()</h2>
-          <div class="panel-row">
-            <button id="btn-top-read">top() read</button>
-            <button id="btn-top-set">top(0)</button>
-            <button id="btn-top-mid">top(120)</button>
-            <button id="btn-left-read">left() read</button>
-            <button id="btn-left-set">left(30)</button>
-          </div>
-        </section>
-
-        <!-- Query -->
-        <section>
-          <h2>Query — find() / up() / near()</h2>
-          <div class="panel-row">
-            <button id="btn-find">find(".nested")</button>
-            <button id="btn-up">up(".section")</button>
-            <button id="btn-near">near(".sibling")</button>
-          </div>
-        </section>
-      </div>
-    </main>
+      </main>
+    </div>
 
     <script type="module">
       import dom, { make } from "../dist/index.js";
+      const { store } = await import("../dist/store.js");
+      const { net } = await import("../dist/net.js");
+      const { enableFx, ease } = await import("../dist/fx.js");
 
-      /* ---- Helpers ---- */
-      const log = (msg, type = "ok") => {
-        const el = document.getElementById("log");
-        const t = new Date().toLocaleTimeString("en", {
-          hour12: false,
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        });
-        const entry = document.createElement("div");
-        entry.className = "entry";
-        entry.innerHTML = `<span class="ts">${t}</span><span class="msg ${type}">${msg}</span>`;
-        el.prepend(entry);
+      const sel = (s) => dom(s);
+      const m = (h) => make(h);
+
+      /* ---- section config ---- */
+      const SECTIONS = [];
+      const section = (id, name, blurb) => {
+        const s = { id, name, blurb, controls: [] };
+        SECTIONS.push(s);
+        return s;
       };
+      const btn = (s, id, label, run) =>
+        s.controls.push({ kind: "btn", id, label, run });
+      const input = (s, id, placeholder) =>
+        s.controls.push({ kind: "input", id, placeholder });
 
-      const sel = (sel) => dom(sel);
-      const m = (html) => make(html);
+      const playground = document.getElementById("playground");
+      const playgroundInit = playground.innerHTML;
 
-      const highlight = (sel) => {
-        dom(sel).each((el) => el.classList.add("highlight"));
+      const highlight = (s) => {
+        dom(s).each((el) => el.classList.add("highlight"));
         setTimeout(
-          () => dom(sel).each((el) => el.classList.remove("highlight")),
+          () => dom(s).each((el) => el.classList.remove("highlight")),
           400,
         );
       };
 
-      /* ---- Selection ---- */
-      document.getElementById("sel-id").onclick = () => {
+      /* ---- selection ---- */
+      const sSelection = section(
+        "selection",
+        "Selection",
+        "Select, wrap and create elements; the playground is the target.",
+      );
+      btn(sSelection, "sel-id", "#playground .section", (log) => {
         const $el = sel("#playground .section");
         log(`dom("#playground .section") → ${$el.length} element(s)`);
         highlight("#playground .section");
-      };
-
-      document.getElementById("sel-class").onclick = () => {
+      });
+      btn(sSelection, "sel-class", ".item", (log) => {
         const $el = sel(".item");
         log(`dom(".item") → ${$el.length} element(s)`);
         highlight(".item");
-      };
-
-      document.getElementById("sel-tag").onclick = () => {
+      });
+      btn(sSelection, "sel-tag", "li", (log) => {
         const $el = sel("li");
-        log(`dom("li") → ${$el.length} element(s) (may be 0 — try .item)`);
-      };
-
-      document.getElementById("sel-all-items").onclick = () => {
+        log(`dom("li") → ${$el.length} element(s)`);
+      });
+      btn(sSelection, "sel-all-items", "all items", (log) => {
         const $el = dom(".item");
         log(
-          `All .item → length=${$el.length}, first=${$el.first?.textContent?.trim()}`,
+          `all .item → length=${$el.length}, first=${$el.first?.textContent?.trim()}`,
         );
         highlight(".item");
-      };
-
-      document.getElementById("sel-first").onclick = () => {
-        const $el = dom(".item");
-        const first = $el.first;
-        log(`First .item → "${first?.textContent?.trim()}"`);
+      });
+      btn(sSelection, "sel-first", "first item", (log) => {
+        const first = dom(".item").first;
+        log(`first .item → "${first?.textContent?.trim()}"`);
         highlight(".item");
-      };
-
-      document.getElementById("make-div").onclick = () => {
-        const el = m(
-          '<div class="el" style="background:var(--green)">made div</div>',
-        );
+      });
+      btn(sSelection, "make-div", 'make("div")', (log) => {
+        const el = m('<div class="el">made div</div>');
         sel("#playground .section").pre(el);
-        log(`make("<div>") → appended`);
-      };
-
-      document.getElementById("make-p").onclick = () => {
-        const el = m(
-          '<p class="el" style="background:var(--red);padding:4px 8px;border-radius:4px">Hello from make!</p>',
-        );
+        log("make(div) → prepended to .section");
+      });
+      btn(sSelection, "make-p", 'make("p")', (log) => {
+        const el = m('<p class="el">hello from make</p>');
         sel("#playground .section").pre(el);
-        log(`make("p","Hello") → prepended`);
-      };
-
-      document.getElementById("make-ul").onclick = () => {
+        log("make(p) → prepended to .section");
+      });
+      btn(sSelection, "make-ul", "make ul", (log) => {
         const ul = m(
-          '<ul style="margin:4px 0;padding-left:16px"><li>Item A</li><li>Item B</li></ul>',
+          '<ul class="el" style="padding-left:16px"><li>Item A</li><li>Item B</li></ul>',
         );
         sel("#playground .section").pre(ul);
-        log(`make("ul+lis") → prepended`);
-      };
+        log("make(ul) → prepended to .section");
+      });
+      btn(sSelection, "clear-play", "reset playground", (log) => {
+        playground.innerHTML = playgroundInit;
+        log("playground reset", "info");
+      });
 
-      document.getElementById("clear-play").onclick = () => {
-        const section = sel("#playground .section");
-        // remove all but the first nested div
-        section.find(".el").each((el) => el.remove());
-        sel("#playground").add(section);
-        log(`clear() → playground reset`);
-      };
-
-      /* ---- Content ---- */
-      document.getElementById("btn-text").onclick = () => {
-        sel(".item").at(0).textContent = "Hello World";
-        log(`text("Hello World") set on first .item`);
-      };
-
-      document.getElementById("btn-text-read").onclick = () => {
-        const t = sel(".item").at(0).textContent;
+      /* ---- content ---- */
+      const sContent = section(
+        "content",
+        "Content",
+        "Read and write text, HTML and input values.",
+      );
+      input(sContent, "input-val", "value for the input");
+      btn(sContent, "btn-text", "text()", (log) => {
+        sel(".item").at(0).text("Hello World");
+        log('text("Hello World") set on first .item');
+      });
+      btn(sContent, "btn-text-read", "text() read", (log) => {
+        const t = sel(".item").at(0).text();
         log(`text() read → "${t}"`);
-      };
-
-      document.getElementById("btn-html").onclick = () => {
-        sel(".item").at(0).innerHTML = "<b>Bold</b> &amp; <i>Italic</i>";
-        log(`html("<b>Bold</b>") → script stripped`);
-      };
-
-      document.getElementById("btn-html-read").onclick = () => {
-        const h = sel(".item").at(0).innerHTML;
+      });
+      btn(sContent, "btn-html", "html()", (log) => {
+        sel(".item").at(0).html("<b>Bold</b> & <i>Italic</i>");
+        log('html("<b>Bold</b> & <i>Italic</i>") set');
+      });
+      btn(sContent, "btn-html-read", "html() read", (log) => {
+        const h = sel(".item").at(0).html();
         log(`html() read → "${h}"`);
-      };
-
-      document.getElementById("btn-val-set").onclick = () => {
+      });
+      btn(sContent, "btn-val-set", "val(input.value)", (log) => {
         const v = document.getElementById("input-val").value;
-        sel("#playground .section")
-          .find(".item")
-          .at(0)
-          .val(v || "typed…");
-        log(`val("${v || "typed…"}") set on first .item`);
-      };
-
-      document.getElementById("btn-val-read").onclick = () => {
-        const v = sel(".item").at(0).val();
+        sel("#input-val").val(v || "typed");
+        log(`val("${v || "typed"}") set on #input-val`);
+      });
+      btn(sContent, "btn-val-read", "val() read", (log) => {
+        const v = sel("#input-val").val();
         log(`val() read → "${v}"`);
-      };
+      });
 
-      /* ---- Attr & Data ---- */
-      document.getElementById("btn-attr-set").onclick = () => {
+      /* ---- attrs and data ---- */
+      const sAttr = section(
+        "attr",
+        "Attr & data",
+        "Attributes and data-* on the first matched element.",
+      );
+      btn(sAttr, "btn-attr-set", 'attr("data-id", "42")', (log) => {
         sel(".item").at(0).attr("data-id", "42");
-        log(`attr("data-id","42") set`);
-      };
-
-      document.getElementById("btn-attr-read").onclick = () => {
-        const v = sel(".item").at(0).attr("data-id");
-        log(`attr("data-id") → "${v}"`);
-      };
-
-      document.getElementById("btn-attr-rm").onclick = () => {
+        log("data-id set");
+      });
+      btn(sAttr, "btn-attr-read", 'attr("data-id")', (log) => {
+        log(`attr("data-id") → "${sel(".item").at(0).attr("data-id")}"`);
+      });
+      btn(sAttr, "btn-attr-rm", 'attr("data-id", null)', (log) => {
         sel(".item").at(0).attr("data-id", null);
-        log(`attr("data-id", null) removed`);
-      };
-
-      document.getElementById("btn-data-set").onclick = () => {
+        log("data-id removed");
+      });
+      btn(sAttr, "btn-data-set", 'data("user", "alice")', (log) => {
         sel(".item").at(0).data("user", "alice");
-        log(`data("user","alice") set`);
-      };
-
-      document.getElementById("btn-data-read").onclick = () => {
-        const v = sel(".item").at(0).data("user");
-        log(`data("user") → "${v}"`);
-      };
-
-      document.getElementById("btn-data-rm").onclick = () => {
+        log("user set");
+      });
+      btn(sAttr, "btn-data-read", 'data("user")', (log) => {
+        log(`data("user") → "${sel(".item").at(0).data("user")}"`);
+      });
+      btn(sAttr, "btn-data-rm", 'data("user", null)', (log) => {
         sel(".item").at(0).data("user", null);
-        log(`data("user", null) removed`);
-      };
+        log("user removed");
+      });
+      btn(sAttr, "btn-attr-multiple", "attr({ title, rel })", (log) => {
+        sel(".item").at(0).attr({ title: "Tooltip", rel: "nofollow" });
+        log("title and rel set");
+      });
 
-      document.getElementById("btn-attr-multiple").onclick = () => {
-        sel(".item").at(0).attr({ title: "Tooltip!", rel: "nofollow" });
-        log(`attr({title,rel}) → set`);
-      };
-
-      /* ---- Class ---- */
-      document.getElementById("btn-add").onclick = () => {
+      /* ---- class ---- */
+      const sClass = section(
+        "class",
+        "Class",
+        'One method, three modes: class("x"), class("!x"), class("?x").',
+      );
+      btn(sClass, "btn-add", 'class("active")', (log) => {
         sel(".item").at(0).class("active");
-        log(`class("active") → added`);
-        highlight(".item");
-      };
-
-      document.getElementById("btn-remove").onclick = () => {
+        log("active added");
+      });
+      btn(sClass, "btn-remove", 'class("!active")', (log) => {
         sel(".item").at(0).class("!active");
-        log(`class("!active") → removed`);
-        highlight(".item");
-      };
-
-      document.getElementById("btn-toggle").onclick = () => {
+        log("active removed");
+      });
+      btn(sClass, "btn-toggle", 'class("?active")', (log) => {
         sel(".item").at(0).class("?active");
-        log(`class("?active") → toggled`);
-        highlight(".item");
-      };
-
-      document.getElementById("btn-empty").onclick = () => {
+        log("active toggled");
+      });
+      btn(sClass, "btn-empty", 'class("")', (log) => {
         sel(".item").at(0).class("");
-        log(`class("") → ignored (no-op)`);
-      };
-
-      document.getElementById("btn-red").onclick = () => {
+        log("empty token ignored", "info");
+      });
+      btn(sClass, "btn-red", 'class("red")', (log) => {
         sel(".item").at(0).class("red");
-        log(`class("red") → added`);
-        highlight(".item");
-      };
-
-      document.getElementById("btn-blue").onclick = () => {
+        log("red added");
+      });
+      btn(sClass, "btn-blue", 'class("blue")', (log) => {
         sel(".item").at(0).class("blue");
-        log(`class("blue") → added`);
-        highlight(".item");
-      };
+        log("blue added");
+      });
 
-      /* ---- Styles ---- */
-      document.getElementById("btn-css-color").onclick = () => {
-        sel(".item").at(0).css("color", "var(--red)");
-        log(`css("color","red")`);
-      };
-
-      document.getElementById("btn-css-bg").onclick = () => {
-        sel(".item").at(0).css("background", "var(--accent)");
-        log(`css("background","#6c5ce7")`);
-      };
-
-      document.getElementById("btn-css-multiple").onclick = () => {
-        sel(".item").at(0).css({
-          fontSize: "18px",
-          borderRadius: "12px",
-          padding: "8px",
-        });
-        log(`css({fontSize:18,borderRadius:12,padding:8})`);
-      };
-
-      document.getElementById("btn-css-read").onclick = () => {
-        const v = sel(".item").at(0).css("fontSize");
-        log(`css("fontSize") → "${v}"`);
-      };
-
-      document.getElementById("btn-show").onclick = () => {
+      /* ---- styles ---- */
+      const sStyles = section(
+        "styles",
+        "Styles",
+        "css() writes, reads and removes; show, hide and flip.",
+      );
+      btn(sStyles, "btn-css-color", 'css("color", …)', (log) => {
+        sel(".item").at(0).css("color", "#a33333");
+        log("color set");
+      });
+      btn(sStyles, "btn-css-bg", 'css("background", …)', (log) => {
+        sel(".item").at(0).css("background", "var(--accent-soft)");
+        log("background set");
+      });
+      btn(sStyles, "btn-css-multiple", "css({ … })", (log) => {
+        sel(".item")
+          .at(0)
+          .css({ fontSize: "16px", borderRadius: "10px", padding: "8px" });
+        log("fontSize, borderRadius and padding set");
+      });
+      btn(sStyles, "btn-css-read", 'css("fontSize") read', (log) => {
+        log(`css("fontSize") → "${sel(".item").at(0).css("fontSize")}"`);
+      });
+      btn(sStyles, "btn-show", "show()", (log) => {
         sel(".item").at(0).show();
-        log(`show()`);
-      };
-
-      document.getElementById("btn-hide").onclick = () => {
+        log("shown");
+      });
+      btn(sStyles, "btn-hide", "hide()", (log) => {
         sel(".item").at(0).hide();
-        log(`hide()`);
-        setTimeout(() => {
-          sel(".item").at(0).show();
-        }, 800);
-      };
-
-      document.getElementById("btn-flip").onclick = () => {
+        log("hidden");
+      });
+      btn(sStyles, "btn-flip", "flip()", (log) => {
         sel(".item").at(0).flip();
-        log(`flip() → toggled hidden`);
-      };
-
-      document.getElementById("btn-css-rm").onclick = () => {
+        log("hidden attribute toggled");
+      });
+      btn(sStyles, "btn-css-rm", 'css("color", null)', (log) => {
         sel(".item").at(0).css("color", null);
-        log(`css("color",null) → removed`);
-      };
+        log("color removed");
+      });
 
-      /* ---- Tree ---- */
-      document.getElementById("btn-add-el").onclick = () => {
-        const el = m(
-          '<div class="el" style="background:var(--green)">added</div>',
-        );
+      /* ---- tree ---- */
+      const sTree = section(
+        "tree",
+        "Tree",
+        "Insert, wrap, clone, replace and remove nodes.",
+      );
+      btn(sTree, "btn-add-el", "add(make li)", (log) => {
+        const el = m('<div class="el">added</div>');
         sel("#playground .section").add(el);
-        log(`add(make el)`);
-      };
-
-      document.getElementById("btn-pre-el").onclick = () => {
-        const el = m(
-          '<div class="el" style="background:var(--yellow);color:#000">prepended</div>',
-        );
+        log("appended to .section");
+      });
+      btn(sTree, "btn-pre-el", "pre(make li)", (log) => {
+        const el = m('<div class="el">prepended</div>');
         sel("#playground .section").pre(el);
-        log(`pre(make el)`);
-      };
-
-      document.getElementById("btn-before").onclick = () => {
-        const el = m(
-          '<span class="el" style="background:var(--red);font-size:0.7rem">before</span>',
-        );
-        sel(".item").at(0).before(el);
-        log(`before(make span)`);
-      };
-
-      document.getElementById("btn-after").onclick = () => {
-        const el = m(
-          '<span class="el" style="background:var(--green);font-size:0.7rem">after</span>',
-        );
-        sel(".item").at(0).after(el);
-        log(`after(make span)`);
-      };
-
-      document.getElementById("btn-wrap").onclick = () => {
+        log("prepended to .section");
+      });
+      btn(sTree, "btn-before", "before(make span)", (log) => {
+        sel(".item")
+          .at(0)
+          .before(m('<span class="el">before</span>'));
+        log("inserted before first .item");
+      });
+      btn(sTree, "btn-after", "after(make span)", (log) => {
+        sel(".item").at(0).after(m('<span class="el">after</span>'));
+        log("inserted after first .item");
+      });
+      btn(sTree, "btn-wrap", 'wrap("mark")', (log) => {
         sel(".item").at(0).wrap("mark");
-        log(`wrap("mark")`);
-      };
-
-      document.getElementById("btn-unwrap").onclick = () => {
+        log("first .item wrapped in <mark>");
+      });
+      btn(sTree, "btn-unwrap", "unwrap()", (log) => {
+        const parent = sel(".item").at(0).first?.parentElement;
         sel(".item").at(0).unwrap();
-        log(`unwrap()`);
-      };
-
-      document.getElementById("btn-rm-selected").onclick = () => {
+        log(`removed parent <${parent ? parent.tagName.toLowerCase() : "?"}>`);
+      });
+      btn(sTree, "btn-rm-selected", "rm() selected", (log) => {
         const selected = sel(".item.highlight");
         if (selected.length > 0) {
           selected.rm();
-          log(`rm() selected → removed ${selected.length} element(s)`);
+          log(`removed ${selected.length} highlighted element(s)`);
         } else {
           sel(".item").at(0).class("highlight");
-          log(
-            `No highlighted items — highlighted first .item. Click again to rm.`,
-          );
+          log("none highlighted - highlighted first, click again", "warn");
         }
-      };
-
-      document.getElementById("btn-clone").onclick = () => {
+      });
+      btn(sTree, "btn-clone", "clone() first", (log) => {
         const clones = sel(".item").at(0).clone();
         sel("#playground .section").add(clones);
-        log(`clone() → appended clone of first .item`);
-      };
-
-      document.getElementById("btn-replace").onclick = () => {
-        const target = sel(".item").at(0);
-        if (target) {
-          target.replace(
-            '<span class="el" style="background:var(--green)">replaced</span>',
-          );
-          log(`replace() → first .item replaced`);
-        }
-      };
-
-      document.getElementById("btn-swap").onclick = () => {
-        const target = sel(".item").at(0);
-        if (target) {
-          target.swap(
-            '<span class="el" style="background:var(--red)">swapped</span>',
-          );
-          log(`swap() → first .item swapped`);
-        }
-      };
-
-      /* ---- Geometry ---- */
-      document.getElementById("btn-box").onclick = () => {
-        const box = sel("#playground .section").box();
-        if (box)
-          log(
-            `box() → {x:${box.x.toFixed(0)},y:${box.y.toFixed(0)},w:${box.width.toFixed(0)},h:${box.height.toFixed(0)}}`,
-          );
-        else log(`box() → null`, "warn");
-      };
-
-      document.getElementById("btn-pos-read").onclick = () => {
-        const pos = sel("#box").pos();
-        log(`pos() → {x:${pos.x},y:${pos.y}}`);
-      };
-
-      document.getElementById("btn-pos-write").onclick = () => {
-        sel("#box").pos(10, 10);
-        log(`pos(10,10) → set left/top`);
-      };
-
-      document.getElementById("btn-pos-move").onclick = () => {
-        const pos = sel("#box").pos();
-        sel("#box").pos((pos.x || 0) + 20, (pos.y || 0) + 10);
-        log(`pos(x+20, y+10) → moved`);
-      };
-
-      /* ---- Events ---- */
-      let clickCount = 0;
-
-      sel(".item").on("click", () => {
-        clickCount++;
-        log(`direct on("click") fired — count: ${clickCount}`);
+        log(`appended ${clones.length} clone`);
+      });
+      btn(sTree, "btn-replace", "replace()", (log) => {
+        sel(".item").at(0).replace('<span class="el">replaced</span>');
+        log("first .item replaced");
+      });
+      btn(sTree, "btn-swap", "swap()", (log) => {
+        sel(".item").at(0).swap('<span class="el">swapped</span>');
+        log("first .item swapped");
+      });
+      btn(sTree, "btn-empty-app", "empty() section", (log) => {
+        sel("#playground .section").empty();
+        log("section emptied - reset from Selection", "warn");
       });
 
-      document.getElementById("btn-once").onclick = () => {
-        let n = 0;
-        sel(".item").once("click", () => {
-          n++;
-          log(`once click fired (will fire only once) — n=${n}`);
-        });
-        log(`once("click") attached — next click only`);
-      };
+      /* ---- geometry ---- */
+      const sGeo = section(
+        "geometry",
+        "Geometry",
+        "box() measures, pos() reads and writes offset position.",
+      );
+      btn(sGeo, "btn-box", "box()", (log) => {
+        const b = sel("#playground .section").box();
+        log(
+          b
+            ? `box() → x:${Math.round(b.x)} y:${Math.round(b.y)} w:${Math.round(b.width)} h:${Math.round(b.height)}`
+            : "box() → null",
+        );
+      });
+      btn(sGeo, "btn-pos-read", "pos() read", (log) => {
+        const p = sel("#box").pos();
+        log(`pos() → x:${p.x} y:${p.y}`);
+      });
+      btn(sGeo, "btn-pos-write", "pos(10, 10)", (log) => {
+        sel("#box").pos(10, 10);
+        log("left and top set on #box");
+      });
+      btn(sGeo, "btn-pos-move", "pos +20", (log) => {
+        const p = sel("#box").pos();
+        sel("#box").pos((p.x || 0) + 20, (p.y || 0) + 10);
+        log("moved #box");
+      });
 
-      document.getElementById("btn-off").onclick = () => {
+      /* ---- events ---- */
+      const sEvents = section(
+        "events",
+        "Events",
+        "Direct listeners, once, off, and one delegated listener on document.",
+      );
+      let clickCount = 0;
+      const onItem = () =>
+        logTo("events", `direct on("click") #${++clickCount}`, "info");
+      sel(document).onD("click", ".item", (_ev, match) =>
+        logTo("events", `delegated → ${match.textContent.trim()}`, "info"),
+      );
+      btn(sEvents, "btn-on", 'on("click")', (log) => {
+        sel(".item").on("click", onItem);
+        log("listener attached to .item");
+      });
+      btn(sEvents, "btn-once", 'once("click")', (log) => {
+        sel(".item").once("click", () =>
+          logTo("events", "once fired", "ok"),
+        );
+        log("once attached to .item");
+      });
+      btn(sEvents, "btn-off", 'off("click")', (log) => {
         sel(".item").off("click");
-        log(`off("click") → removed all click listeners`);
-      };
-
-      document.getElementById("btn-fire").onclick = () => {
+        log("click listeners removed");
+      });
+      btn(sEvents, "btn-fire", "fire 5 clicks", (log) => {
         for (let i = 0; i < 5; i++) {
           sel(".item")
             .at(0)
-            ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            .first?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         }
-        log(`dispatched 5 click events`);
-      };
-
-      /* Delegated — onD */
-      sel(document).onD("click", ".item", () => {
-        const cnt = document.getElementById("event-counter");
-        cnt.textContent = String(parseInt(cnt.textContent || "0") + 1);
-        log(`onD click on .item → counter=${cnt.textContent}`);
+        log("dispatched 5 clicks on first .item");
       });
 
-      /* ---- Scroll ---- */
-      document.getElementById("btn-top-read").onclick = () => {
-        const t = sel(window).top();
-        log(`top() → ${t}`);
-      };
-
-      document.getElementById("btn-top-set").onclick = () => {
+      /* ---- scroll ---- */
+      const sScroll = section(
+        "scroll",
+        "Scroll",
+        "top() and left() on the window or a scrollable element.",
+      );
+      btn(sScroll, "btn-top-read", "top() read", (log) => {
+        log(`top() → ${sel(window).top()}`);
+      });
+      btn(sScroll, "btn-top-set", "top(0)", (log) => {
         sel(window).top(0);
-        log(`top(0) → scrolled to top`);
-      };
-
-      document.getElementById("btn-top-mid").onclick = () => {
+        log("scrolled to top");
+      });
+      btn(sScroll, "btn-top-mid", "top(120)", (log) => {
         sel(window).top(120);
-        log(`top(120)`);
-      };
-
-      document.getElementById("btn-left-read").onclick = () => {
-        const l = sel(window).left();
-        log(`left() → ${l}`);
-      };
-
-      document.getElementById("btn-left-set").onclick = () => {
+        log("scrolled to 120");
+      });
+      btn(sScroll, "btn-left-read", "left() read", (log) => {
+        log(`left() → ${sel(window).left()}`);
+      });
+      btn(sScroll, "btn-left-set", "left(30)", (log) => {
         sel(window).left(30);
-        log(`left(30)`);
-      };
+        log("scrolled left to 30");
+      });
 
-      /* ---- Query ---- */
-      document.getElementById("btn-find").onclick = () => {
+      /* ---- query ---- */
+      const sQuery = section(
+        "query",
+        "Query",
+        "find() descendants, up() ancestors, near() siblings.",
+      );
+      btn(sQuery, "btn-find", 'find(".nested")', (log) => {
         const found = sel("#playground .section").find(".nested");
-        log(
-          `find(".nested") → ${found.length} element(s)`,
-          found.length > 0 ? "ok" : "warn",
-        );
+        log(`find(".nested") → ${found.length} element(s)`);
         highlight(".nested");
-      };
-
-      document.getElementById("btn-up").onclick = () => {
+      });
+      btn(sQuery, "btn-up", 'up(".section")', (log) => {
         const found = sel(".nested").up(".section");
-        log(
-          `up(".section") → ${found.length} element(s)`,
-          found.length > 0 ? "ok" : "warn",
-        );
+        log(`up(".section") → ${found.length} element(s)`);
         highlight(".section");
-      };
-
-      document.getElementById("btn-near").onclick = () => {
+      });
+      btn(sQuery, "btn-near", 'near(".sibling")', (log) => {
         const found = sel(".item").at(0).near(".sibling");
-        log(
-          `near(".sibling") → ${found.length} sibling(s)`,
-          found.length > 0 ? "ok" : "warn",
-        );
+        log(`near(".sibling") → ${found.length} sibling(s)`);
         highlight(".sibling");
-      };
+      });
 
-      /* ---- Collection ---- */
-      document.getElementById("btn-each-log").onclick = () => {
-        let i = 0;
-        sel(".item").each((el) => {
-          i++;
-          log(`each[${i}]: "${el.textContent?.trim()}"`);
-        });
-      };
-
-      document.getElementById("btn-map-log").onclick = () => {
-        const classes = sel(".item").map((el) => el.className);
-        classes.forEach((c) => log(`map class: "${c}"`));
-      };
-
-      document.getElementById("btn-pipe").onclick = () => {
+      /* ---- collection ---- */
+      const sColl = section(
+        "collection",
+        "Collection",
+        "each, map, pipe and the iterator, plus clone and root.",
+      );
+      btn(sColl, "btn-each-log", "each()", (log) => {
+        const $items = sel(".item");
+        if ($items.length === 0)
+          return log("no .item elements - reset playground", "warn");
+        $items.each((el, i) =>
+          log(`each[${i}] ${el.textContent.trim()}`, "info"),
+        );
+      });
+      btn(sColl, "btn-map-log", "map()", (log) => {
+        log(sel(".item").map((el) => el.className).join(" | "), "info");
+      });
+      btn(sColl, "btn-pipe", "pipe(→ css)", (log) => {
         sel(".item").pipe((d) =>
           d.css({
-            background: "var(--surface2)",
-            border: "1px dashed var(--accent2)",
+            background: "var(--surface-2)",
+            border: "1px solid var(--accent)",
           }),
         );
-        log(`pipe(→ style all .item)`);
-      };
-
-      document.getElementById("btn-clone-log").onclick = () => {
+        log("styles applied to all .item");
+      });
+      btn(sColl, "btn-clone-log", "clone() + pre", (log) => {
         const clones = sel(".item").at(0).clone();
-        log(`clone() → ${clones.length} clone(s) of first .item`);
         sel("#playground .section").pre(clones);
-      };
-
-      document.getElementById("btn-iter-log").onclick = () => {
+        log(`prepended ${clones.length} clone`);
+      });
+      btn(sColl, "btn-iter-log", "for...of", (log) => {
+        const $items = sel(".item");
+        if ($items.length === 0)
+          return log("no .item elements - reset playground", "warn");
         let i = 0;
-        for (const el of sel(".item")) {
-          i++;
-          log(`iterator[${i}]: "${el.textContent?.trim()}"`);
-        }
-      };
-
-      document.getElementById("btn-root-log").onclick = () => {
-        const $divs = dom.root("div");
-        log(`root("div") → ${$divs.length} div(s) in document`);
-      };
+        for (const el of $items) log(`iter[${i++}] ${el.textContent.trim()}`, "info");
+      });
+      btn(sColl, "btn-root-log", 'root("div")', (log) => {
+        log(`root("div") → ${dom.root("div").length} div(s) in document`);
+      });
 
       /* ---- fx ---- */
-      let fxEnabled = false;
-
-      async function ensureFx() {
-        if (!fxEnabled) {
-          const { enableFx, ease } = await import("../dist/fx.js");
+      const sFx = section(
+        "fx",
+        "fx",
+        "Animations patched onto Dom by enableFx(); #box is the target.",
+      );
+      let fxOn = false;
+      const ensureFx = async () => {
+        if (!fxOn) {
           await enableFx();
-          fxEnabled = true;
-          log(`fx enabled!`, "ok");
+          fxOn = true;
         }
-      }
-
-      const box = sel("#box");
-
-      document.getElementById("fx-fade").onclick = async () => {
-        await ensureFx();
-        box.fade(600);
-        log(`fade(600)`);
       };
-
-      document.getElementById("fx-move").onclick = async () => {
+      const box = () => sel("#box");
+      btn(sFx, "fx-fade", "fade(600)", async (log) => {
         await ensureFx();
-        box.move(80, 0, 600);
-        log(`move(80,0,600)`);
-      };
-
-      document.getElementById("fx-scale").onclick = async () => {
+        box().fade(600);
+        log("fade(600)");
+      });
+      btn(sFx, "fx-move", "move(80, 0, 600)", async (log) => {
         await ensureFx();
-        box.scale(1.5, 400);
-        log(`scale(1.5,400)`);
-      };
-
-      document.getElementById("fx-rotate").onclick = async () => {
+        box().move(80, 0, 600);
+        log("move(80, 0, 600)");
+      });
+      btn(sFx, "fx-scale", "scale(1.5, 400)", async (log) => {
         await ensureFx();
-        box.rotate(180, 400);
-        log(`rotate(180,400)`);
-      };
-
-      document.getElementById("fx-stop").onclick = async () => {
+        box().scale(1.5, 400);
+        log("scale(1.5, 400)");
+      });
+      btn(sFx, "fx-rotate", "rotate(180, 400)", async (log) => {
         await ensureFx();
-        box.stop();
-        log(`stop()`);
-      };
-
-      document.getElementById("fx-chain").onclick = async () => {
+        box().rotate(180, 400);
+        log("rotate(180, 400)");
+      });
+      btn(sFx, "fx-stop", "stop()", async (log) => {
         await ensureFx();
-        const { ease } = await import("../dist/fx.js");
-        box.move(0, 0, 300).scale(1, 300).rotate(0, 300);
-        log(`chain: move + scale + rotate`);
-      };
-
-      document.getElementById("fx-custom").onclick = async () => {
+        box().stop();
+        log("stopped");
+      });
+      btn(sFx, "fx-chain", "to({ x, scale })", async (log) => {
         await ensureFx();
-        box.to({ x: 30, scale: 1.2, opacity: 0.8 }, 500);
-        log(`to({x:30,scale:1.2,opacity:0.8},500)`);
-      };
-
-      document.getElementById("fx-elastic").onclick = async () => {
+        box().to({ x: 40, scale: 1.2 }, 600);
+        log("to({ x: 40, scale: 1.2 }, 600)");
+      });
+      btn(sFx, "fx-custom", "to({ x, opacity })", async (log) => {
         await ensureFx();
-        const { ease } = await import("../dist/fx.js");
-        box.to({ scale: 1.3 }, 800, ease.elastic);
-        log(`to({scale:1.3},800,ease.elastic)`);
-      };
-
-      document.getElementById("fx-bounce").onclick = async () => {
+        box().to({ x: 30, opacity: 0.8 }, 500);
+        log("to({ x: 30, opacity: 0.8 }, 500)");
+      });
+      btn(sFx, "fx-elastic", "ease.elastic", async (log) => {
         await ensureFx();
-        const { ease } = await import("../dist/fx.js");
-        box.to({ scale: 0.5 }, 1000, ease.bounce);
-        log(`to({scale:0.5},1000,ease.bounce)`);
-      };
-
-      document.getElementById("box").onclick = async () => {
+        box().to({ scale: 1.3 }, 800, ease.elastic);
+        log("to({ scale: 1.3 }, 800, ease.elastic)");
+      });
+      btn(sFx, "fx-bounce", "ease.bounce", async (log) => {
         await ensureFx();
-        box.move(0, 0, 300).scale(1, 300).rotate(0, 300);
-      };
+        box().to({ scale: 0.5 }, 1000, ease.bounce);
+        log("to({ scale: 0.5 }, 1000, ease.bounce)");
+      });
 
       /* ---- store ---- */
-      const { store } = await import("../dist/store.js");
+      const sStore = section(
+        "store",
+        "store",
+        "Namespaced local storage that round-trips values as JSON.",
+      );
       const s = store("local", "demo:");
-
-      const renderStore = () => {
-        const out = document.getElementById("store-output");
-        const all = s.all();
-        if (!all || Object.keys(all).length === 0) {
-          out.innerHTML =
-            '<span style="color:var(--muted);font-size:0.8rem">No keys stored</span>';
-          return;
-        }
-        out.innerHTML = Object.entries(all)
-          .map(
-            ([k, v]) =>
-              `<div class="kv"><span class="key">${k}</span><span class="val">${JSON.stringify(v)}</span></div>`,
-          )
-          .join("");
-      };
-
-      renderStore();
-
-      document.getElementById("store-set").onclick = () => {
-        const k = document.getElementById("store-key").value.trim();
-        const v = document.getElementById("store-val").value;
-        if (!k) {
-          log(`store: key required`, "warn");
-          return;
-        }
-        try {
-          s.set(k, v || null);
-          renderStore();
-          log(`set("${k}","${v}")`, "ok");
-        } catch (e) {
-          log(`set error: ${e}`, "err");
-        }
-      };
-
-      document.getElementById("store-get").onclick = () => {
-        const k = document.getElementById("store-key").value.trim();
-        if (!k) {
-          log(`store: key required`, "warn");
-          return;
-        }
-        const v = s.get(k);
-        log(`get("${k}") → ${JSON.stringify(v)}`, v !== null ? "ok" : "warn");
-      };
-
-      document.getElementById("store-has").onclick = () => {
-        const k = document.getElementById("store-key").value.trim();
-        if (!k) {
-          log(`store: key required`, "warn");
-          return;
-        }
-        const v = s.has(k);
-        log(`has("${k}") → ${v}`, v ? "ok" : "warn");
-      };
-
-      document.getElementById("store-rm").onclick = () => {
-        const k = document.getElementById("store-key").value.trim();
-        if (!k) {
-          log(`store: key required`, "warn");
-          return;
-        }
+      input(sStore, "store-key", "key");
+      input(sStore, "store-val", "value");
+      const storeKey = () =>
+        document.getElementById("store-key").value.trim();
+      const storeVal = () => document.getElementById("store-val").value;
+      btn(sStore, "store-set", "set", (log) => {
+        const k = storeKey();
+        if (!k) return log("key required", "warn");
+        s.set(k, storeVal() || null);
+        log(`set("${k}")`);
+      });
+      btn(sStore, "store-get", "get", (log) => {
+        const k = storeKey();
+        if (!k) return log("key required", "warn");
+        log(`get("${k}") → ${JSON.stringify(s.get(k))}`);
+      });
+      btn(sStore, "store-has", "has", (log) => {
+        const k = storeKey();
+        if (!k) return log("key required", "warn");
+        log(`has("${k}") → ${s.has(k)}`);
+      });
+      btn(sStore, "store-rm", "rm", (log) => {
+        const k = storeKey();
+        if (!k) return log("key required", "warn");
         s.rm(k);
-        renderStore();
-        log(`rm("${k}")`, "ok");
-      };
-
-      document.getElementById("store-all").onclick = () => {
-        const all = s.all();
-        log(`all() → ${JSON.stringify(all)}`, "ok");
-        renderStore();
-      };
-
-      document.getElementById("store-clear").onclick = () => {
+        log(`rm("${k}")`);
+      });
+      btn(sStore, "store-all", "all()", (log) => {
+        log(`all() → ${JSON.stringify(s.all())}`, "info");
+      });
+      btn(sStore, "store-clear", "clear()", (log) => {
         s.clear();
-        renderStore();
-        log(`clear()`, "ok");
-      };
+        log("cleared");
+      });
 
       /* ---- net ---- */
-      const { net } = await import("../dist/net.js");
-
-      const netOut = document.getElementById("net-output");
-
-      const req = (method, path, body) => {
+      const sNet = section(
+        "net",
+        "net",
+        "Fetch client with query strings, timeouts and interceptors.",
+      );
+      const req = async (method, path, body, log) => {
         const api = net("https://jsonplaceholder.typicode.com", {
           timeout: 8000,
         });
-        netOut.innerHTML = `<span class="warn">${method} ${path}…</span>`;
-        const p = body
-          ? api[method.toLowerCase()](path, body)
-          : api[method.toLowerCase()](path);
-        return p
-          .json()
-          .then(({ data, res }) => {
-            const cls = res.ok ? "status-2xx" : "status-4xx";
-            netOut.innerHTML = `<span class="${cls}">${res.status} ${res.statusText}</span>\n${JSON.stringify(data, null, 2).slice(0, 400)}`;
-            log(`${method} ${path} → ${res.status}`, res.ok ? "ok" : "warn");
-          })
-          .catch((err) => {
-            netOut.innerHTML = `<span class="status-err">Error: ${err.message}</span>`;
-            log(`${method} ${path} → ${err.message}`, "err");
-          });
-      };
-
-      document.getElementById("net-get").onclick = () =>
-        req("GET", "/posts?_limit=3");
-      document.getElementById("net-get-1").onclick = () =>
-        req("GET", "/posts/1");
-      document.getElementById("net-post").onclick = () =>
-        req("POST", "/posts", {
-          title: "Hello",
-          body: "marwajs-dom demo",
-          userId: 1,
-        });
-
-      document.getElementById("net-invalid").onclick = () => {
+        log(`${method} ${path}`, "info");
         try {
-          const bad = net("javascript:alert(1)");
-          log(`Should have thrown!`, "err");
-        } catch (e) {
-          netOut.innerHTML = `<span class="status-err">Caught: ${e.message}</span>`;
-          log(`SSRF guard: ${e.message}`, "ok");
+          const reply = await (body
+            ? api[method.toLowerCase()](path, body)
+            : api[method.toLowerCase()](path));
+          const { data, res } = await reply.json();
+          log(`${res.status} ${res.statusText}`, res.ok ? "ok" : "warn");
+          log(JSON.stringify(data).slice(0, 200), "info");
+        } catch (err) {
+          log(err.message, "err");
         }
       };
+      btn(sNet, "net-get", "GET /posts", (log) =>
+        req("GET", "/posts?_limit=3", undefined, log),
+      );
+      btn(sNet, "net-get-1", "GET /posts/1", (log) =>
+        req("GET", "/posts/1", undefined, log),
+      );
+      btn(sNet, "net-post", "POST /posts", (log) =>
+        req(
+          "POST",
+          "/posts",
+          { title: "Hello", body: "marwajs-dom demo", userId: 1 },
+          log,
+        ),
+      );
+      btn(sNet, "net-invalid", "bad base URL", (log) => {
+        try {
+          net("javascript:alert(1)");
+          log("should have thrown", "err");
+        } catch (e) {
+          log(`caught: ${e.message}`);
+        }
+      });
 
-      /* ---- Init log ---- */
-      log(`marwajs-dom demo ready. Click buttons to explore.`, "ok");
+      /* ---- state and rendering ---- */
+      const state = { section: "selection" };
+      const logs = new Map();
+      const LOG_CAP = 300;
+      const logEl = document.getElementById("log");
+      const logCount = document.getElementById("log-count");
+      const tabEls = new Map();
+
+      function logTo(id, msg, type = "ok") {
+        let entries = logs.get(id);
+        if (!entries) logs.set(id, (entries = []));
+        entries.unshift({
+          time: new Date().toLocaleTimeString("en", { hour12: false }),
+          msg: String(msg),
+          type,
+        });
+        if (entries.length > LOG_CAP) entries.length = LOG_CAP;
+        syncTabs();
+        if (state.section === id) renderLog();
+      }
+
+      function renderLog() {
+        const entries = logs.get(state.section) ?? [];
+        logEl.replaceChildren(
+          ...entries.map((e) => {
+            const row = document.createElement("div");
+            row.className = `entry ${e.type}`;
+            row.dataset.logEntry = "";
+            const time = document.createElement("span");
+            time.className = "time";
+            time.textContent = e.time;
+            const prompt = document.createElement("span");
+            prompt.className = "prompt";
+            prompt.textContent = "›";
+            const msg = document.createElement("span");
+            msg.className = "msg";
+            msg.textContent = e.msg;
+            row.append(time, prompt, msg);
+            return row;
+          }),
+        );
+        logCount.textContent = entries.length
+          ? `${entries.length} entries`
+          : "empty";
+      }
+
+      function buildTabs() {
+        const tabs = document.getElementById("tabs");
+        SECTIONS.forEach((s) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "tab";
+          b.dataset.section = s.id;
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-controls", "workbench");
+          const mark = document.createElement("span");
+          mark.className = "mark";
+          const name = document.createElement("span");
+          name.textContent = s.name;
+          const count = document.createElement("span");
+          count.className = "count";
+          b.append(mark, name, count);
+          b.addEventListener("click", () => select(s.id));
+          tabs.appendChild(b);
+          tabEls.set(s.id, { btn: b, mark, count });
+        });
+        syncTabs();
+      }
+
+      function syncTabs() {
+        tabEls.forEach(({ btn, mark, count }, id) => {
+          const active = id === state.section;
+          btn.setAttribute("aria-selected", String(active));
+          mark.textContent = active ? "›" : "";
+          const entries = logs.get(id);
+          count.textContent =
+            entries && entries.length ? String(entries.length) : "";
+        });
+      }
+
+      function renderSection() {
+        const s = SECTIONS.find((x) => x.id === state.section);
+        document.getElementById("section-title").textContent = s.name;
+        document.getElementById("section-blurb").textContent = s.blurb;
+        const controls = document.getElementById("controls");
+        controls.replaceChildren(
+          ...s.controls.map((c) => {
+            if (c.kind === "input") {
+              const i = document.createElement("input");
+              i.id = c.id;
+              i.placeholder = c.placeholder;
+              i.dataset.action = c.id;
+              return i;
+            }
+            const b = document.createElement("button");
+            b.type = "button";
+            b.id = c.id;
+            b.dataset.action = c.id;
+            b.textContent = c.label;
+            b.addEventListener("click", () => runControl(s, c));
+            return b;
+          }),
+        );
+        renderLog();
+      }
+
+      function runControl(s, c) {
+        const log = (msg, type) => logTo(s.id, msg, type);
+        try {
+          const r = c.run(log);
+          if (r && typeof r.then === "function") {
+            r.catch((err) => log(err?.message ?? String(err), "err"));
+          }
+        } catch (err) {
+          log(err?.message ?? String(err), "err");
+        }
+      }
+
+      function select(id) {
+        state.section = id;
+        syncTabs();
+        renderSection();
+      }
+
+      document.getElementById("log-clear").addEventListener("click", () => {
+        logs.set(state.section, []);
+        syncTabs();
+        renderLog();
+      });
+
+      buildTabs();
+      renderSection();
+      logTo("selection", "workbench ready - pick a section", "info");
     </script>
   </body>
 </html>

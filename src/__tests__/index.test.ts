@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import dom, { Dom, make } from "../index";
 
 describe("dom() — core selection", () => {
@@ -190,6 +190,19 @@ describe("content methods", () => {
     expect(el?.innerHTML).not.toContain("onerror");
   });
 
+  it("html() blocks javascript: URLs", () => {
+    dom(".target").html('<a href="javascript:alert(1)">x</a>');
+    const href = document.querySelector(".target a")?.getAttribute("href") ?? "";
+    expect(href.toLowerCase()).not.toContain("javascript:");
+  });
+
+  it("html() removes iframes", () => {
+    dom(".target").html(
+      '<iframe srcdoc="&lt;script&gt;alert(1)&lt;/script&gt;"></iframe><p>Safe</p>',
+    );
+    expect(document.querySelector(".target iframe")).toBeNull();
+  });
+
   it("val() reads input value", () => {
     expect(dom(".input-field").val()).toBe("default");
   });
@@ -225,6 +238,10 @@ describe("attr & data methods", () => {
 
   it("attr() reads null for missing attribute", () => {
     expect(dom("#link").attr("title")).toBeNull();
+  });
+
+  it("attr() returns null on document instead of throwing", () => {
+    expect(dom(document).attr("lang")).toBeNull();
   });
 
   it("attr() with map sets multiple", () => {
@@ -313,6 +330,20 @@ describe("css & style methods", () => {
     );
   });
 
+  it("css() reads computed style when called with one argument", () => {
+    const el = document.querySelector("#box") as HTMLElement;
+    expect(dom("#box").css("color")).toBe("red");
+    expect(el.style.color).toBe("red");
+  });
+
+  it("css() sets and removes custom properties", () => {
+    const el = document.querySelector("#box") as HTMLElement;
+    dom("#box").css("--brand-color", "red");
+    expect(el.style.getPropertyValue("--brand-color")).toBe("red");
+    dom("#box").css("--brand-color", null);
+    expect(el.style.getPropertyValue("--brand-color")).toBe("");
+  });
+
   it("show() removes display:none", () => {
     (document.querySelector("#box") as HTMLElement).style.display = "none";
     dom("#box").show();
@@ -371,6 +402,34 @@ describe("tree operations", () => {
     expect(document.querySelector("#parent")?.firstElementChild?.id).toBe(
       "orphan",
     );
+  });
+
+  it("pre() keeps the order of multiple nodes", () => {
+    document.body.innerHTML = `<ul id="list"><li id="c">c</li></ul>`;
+    const a = document.createElement("li");
+    a.id = "a";
+    const b = document.createElement("li");
+    b.id = "b";
+    dom("#list").pre(dom([a, b]));
+    const ids = Array.from(document.querySelectorAll("#list > li")).map(
+      (li) => li.id,
+    );
+    expect(ids).toEqual(["a", "b", "c"]);
+  });
+
+  it("add() gives each target its own copy of the node", () => {
+    document.body.innerHTML = `<div class="host"></div><div class="host"></div>`;
+    dom(".host").add(document.createElement("span"));
+    const hosts = document.querySelectorAll(".host");
+    expect(hosts[0].querySelector("span")).not.toBeNull();
+    expect(hosts[1].querySelector("span")).not.toBeNull();
+  });
+
+  it("unwrap() removes the parent and keeps the element", () => {
+    document.body.innerHTML = `<div id="outer"><span id="inner">x</span></div>`;
+    dom("#inner").unwrap();
+    expect(document.querySelector("#outer")).toBeNull();
+    expect(document.querySelector("#inner")).not.toBeNull();
   });
 
   it("before() inserts before each element", () => {
@@ -471,6 +530,29 @@ describe("event methods", () => {
     dom("#btn").off("click");
     (document.querySelector("#btn") as HTMLButtonElement).click();
     expect(count).toBe(2);
+  });
+
+  it("off() passes the capture flag when removing listeners", () => {
+    const btn = document.querySelector("#btn") as HTMLButtonElement;
+    const fn = vi.fn();
+    const remove = vi.spyOn(btn, "removeEventListener");
+    dom("#btn").on("click", fn, true);
+    dom("#btn").off("click", fn);
+    expect(remove).toHaveBeenCalledWith("click", fn, true);
+    remove.mockRestore();
+  });
+
+  it("once() fires once per element in a set", () => {
+    document.body.innerHTML = `<button class="b">1</button><button class="b">2</button>`;
+    const fn = vi.fn();
+    dom(".b").once("click", fn);
+    const [a, b] = Array.from(
+      document.querySelectorAll(".b"),
+    ) as HTMLButtonElement[];
+    a.click();
+    a.click();
+    b.click();
+    expect(fn).toHaveBeenCalledTimes(2);
   });
 
   it("once() fires only once", () => {

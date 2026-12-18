@@ -43,15 +43,33 @@ function kebab(name: string) {
   return name.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
 }
 
+const BAD_HTML = "script, iframe, object, embed, link, meta, base";
+const URL_ATTRS = ["href", "src", "action", "formaction", "xlink:href", "data"];
+
 function sanitizeHTML(html: string): string {
-  return html
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
-    .replace(/\bon\w+\s*=/gi, "data-removed-event=");
+  const tpl = document.createElement("template");
+  tpl.innerHTML = html;
+  tpl.content.querySelectorAll(BAD_HTML).forEach((el) => el.remove());
+  tpl.content.querySelectorAll("*").forEach((el) => {
+    for (const attr of Array.from(el.attributes)) {
+      const name = attr.name.toLowerCase();
+      const value = attr.value.replace(/[\s\u0000-\u001F]/g, "").toLowerCase();
+      const badUrl =
+        URL_ATTRS.includes(name) && /^(javascript|vbscript):/.test(value);
+      if (name.startsWith("on") || badUrl) el.removeAttribute(attr.name);
+    }
+  });
+  return tpl.innerHTML;
 }
 
-function setStyle(el: Element, k: string, v: StyleValue) {
+function setStyle(el: Element, k: string, v: Maybe<StyleValue>) {
   const style = (el as HTMLElement).style;
   if (!style) return;
+  if (k.startsWith("--")) {
+    if (v == null) style.removeProperty(k);
+    else style.setProperty(k, String(v));
+    return;
+  }
   if (v == null) {
     style.removeProperty(k.includes("-") ? k : kebab(k));
     return;
@@ -65,7 +83,7 @@ function setStyle(el: Element, k: string, v: StyleValue) {
 /** Tiny internal event registry for `off()` without keeping user closures around */
 const REG = new WeakMap<
   Element | Document | Window,
-  Map<string, Set<EventListenerOrEventListenerObject>>
+  Map<string, Map<EventListenerOrEventListenerObject, boolean>>
 >();
 
 function regGetKey(target: Element | Document | Window, type: string) {
@@ -74,12 +92,12 @@ function regGetKey(target: Element | Document | Window, type: string) {
     m = new Map();
     REG.set(target, m);
   }
-  let set = m.get(type);
-  if (!set) {
-    set = new Set();
-    m.set(type, set);
+  let map = m.get(type);
+  if (!map) {
+    map = new Map();
+    m.set(type, map);
   }
-  return set;
+  return map;
 }
 
 /** Core collection */
@@ -217,8 +235,8 @@ export class Dom {
     if (typeof nameOrMap === "string") {
       const k = nameOrMap;
       if (value === undefined) {
-        const el = this.first as Element | undefined;
-        return el ? el.getAttribute(k) : null;
+        const el = this.first;
+        return isElement(el) ? el.getAttribute(k) : null;
       }
       return this.each((el) => {
         if (value == null) el.removeAttribute(k);
@@ -266,11 +284,19 @@ export class Dom {
   }
 
   // ===== Style =====
-  css(name: string, value?: Maybe<StyleValue>): this;
+  css(name: string): string;
+  css(name: string, value: Maybe<StyleValue>): this;
   css(map: Record<string, Maybe<StyleValue>>): this;
-  css(nameOrMap: any, value?: Maybe<StyleValue>): this {
+  css(nameOrMap: any, value?: Maybe<StyleValue>): this | string {
     if (typeof nameOrMap === "string") {
-      return this.each((el) => setStyle(el, nameOrMap, value as any));
+      if (value === undefined) {
+        const el = this.first;
+        if (!isElement(el)) return "";
+        return getComputedStyle(el).getPropertyValue(
+          nameOrMap.includes("-") ? nameOrMap : kebab(nameOrMap),
+        );
+      }
+      return this.each((el) => setStyle(el, nameOrMap, value));
     } else if (nameOrMap && typeof nameOrMap === "object") {
       const obj = nameOrMap as Record<string, Maybe<StyleValue>>;
       return this.each((el) => {
@@ -309,7 +335,11 @@ export class Dom {
             ? [child]
             : new Dom(child as any).list;
 
-    return this.each((el) => nodes.forEach((n) => el.appendChild(n as any)));
+    return this.each((el, i) =>
+      nodes.forEach((n) =>
+        el.appendChild((i === 0 ? n : (n as Node).cloneNode(true)) as any),
+      ),
+    );
   }
 
   pre(child: DomInput | Node): this {
@@ -320,9 +350,15 @@ export class Dom {
           ? [child as any]
           : new Dom(child as any).list;
 
-    return this.each((el) =>
-      nodes.forEach((n) => el.insertBefore(n as any, el.firstChild)),
-    );
+    return this.each((el, i) => {
+      const anchor = el.firstChild;
+      nodes.forEach((n) =>
+        el.insertBefore(
+          (i === 0 ? n : (n as Node).cloneNode(true)) as any,
+          anchor,
+        ),
+      );
+    });
   }
 
   before(node: DomInput | Node): this {
@@ -332,9 +368,16 @@ export class Dom {
         : isElement(node) || node instanceof Node
           ? [node as any]
           : new Dom(node as any).list;
-    return this.each((el) =>
-      nodes.forEach((n) => el.parentNode?.insertBefore(n as any, el)),
-    );
+    return this.each((el, i) => {
+      const parent = el.parentNode;
+      if (!parent) return;
+      nodes.forEach((n) =>
+        parent.insertBefore(
+          (i === 0 ? n : (n as Node).cloneNode(true)) as any,
+          el,
+        ),
+      );
+    });
   }
 
   after(node: DomInput | Node): this {
@@ -344,11 +387,17 @@ export class Dom {
         : isElement(node) || node instanceof Node
           ? [node as any]
           : new Dom(node as any).list;
-    return this.each((el) =>
+    return this.each((el, i) => {
+      const parent = el.parentNode;
+      if (!parent) return;
+      const anchor = el.nextSibling;
       nodes.forEach((n) =>
-        el.parentNode?.insertBefore(n as any, el.nextSibling),
-      ),
-    );
+        parent.insertBefore(
+          (i === 0 ? n : (n as Node).cloneNode(true)) as any,
+          anchor,
+        ),
+      );
+    });
   }
 
   wrap(tagName: string): this {
@@ -366,10 +415,10 @@ export class Dom {
 
   unwrap(): this {
     return this.each((el) => {
-      const p = el.parentNode as Element | null;
+      const p = el.parentNode;
       if (!p || !p.parentNode) return;
-      while (el.firstChild) p.insertBefore(el.firstChild, el);
-      p.removeChild(el);
+      while (p.firstChild) p.parentNode.insertBefore(p.firstChild, p);
+      p.parentNode.removeChild(p);
     });
   }
 
@@ -396,10 +445,15 @@ export class Dom {
         : isElement(node) || node instanceof Node
           ? [node as any]
           : Dom.make(node as string).list;
-    return this.each((el) => {
+    return this.each((el, i) => {
       const parent = el.parentNode;
       if (!parent) return;
-      nodes.forEach((n) => parent.insertBefore(n as any, el));
+      nodes.forEach((n) =>
+        parent.insertBefore(
+          (i === 0 ? n : (n as Node).cloneNode(true)) as any,
+          el,
+        ),
+      );
       el.remove();
     });
   }
@@ -433,10 +487,11 @@ export class Dom {
     handler: (ev: EventMap[K]) => void,
     opts?: OnOptions,
   ): this {
+    const capture = typeof opts === "boolean" ? opts : !!opts?.capture;
     this.list.forEach((t) => {
       if (!t || !("addEventListener" in t)) return;
       t.addEventListener(type, handler as EventListener, opts);
-      regGetKey(t, type as string).add(handler as EventListener);
+      regGetKey(t, type as string).set(handler as EventListener, capture);
     });
     return this;
   }
@@ -452,21 +507,25 @@ export class Dom {
         // remove all types
         const m = REG.get(t);
         if (!m) return;
-        m.forEach((set, typ) =>
-          set.forEach((h) => t.removeEventListener(typ, h as EventListener)),
+        m.forEach((map, typ) =>
+          map.forEach((capture, h) =>
+            t.removeEventListener(typ, h as EventListener, capture),
+          ),
         );
         REG.delete(t);
         return;
       }
 
+      const map = regGetKey(t, type as string);
       if (handler) {
-        t.removeEventListener(type, handler as EventListener);
-        const set = regGetKey(t, type as string);
-        set.delete(handler as EventListener);
+        const capture = map.get(handler as EventListener) ?? false;
+        t.removeEventListener(type, handler as EventListener, capture);
+        map.delete(handler as EventListener);
       } else {
-        const set = regGetKey(t, type as string);
-        set.forEach((h) => t.removeEventListener(type, h as EventListener));
-        set.clear();
+        map.forEach((capture, h) =>
+          t.removeEventListener(type, h as EventListener, capture),
+        );
+        map.clear();
       }
     });
     return this;
@@ -479,7 +538,11 @@ export class Dom {
   ): this {
     const wrap = (ev: Event) => {
       handler(ev as EventMap[K]);
-      this.off(type, wrap);
+      (ev.currentTarget as EventTarget | null)?.removeEventListener(
+        type,
+        wrap,
+        opts,
+      );
     };
     return this.on(type, wrap, opts);
   }

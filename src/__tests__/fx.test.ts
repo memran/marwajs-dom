@@ -32,6 +32,34 @@ describe("fx — enableFx", () => {
   });
 });
 
+describe("fx — tweening", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("interpolates all requested transform properties together", async () => {
+    await enableFx();
+    let now = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    let frame: FrameRequestCallback = () => {};
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+      frame = cb;
+      return 1;
+    });
+    const { dom } = await import("../index");
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+
+    (dom(el) as any).to({ x: 100, y: 200 }, 1000, ease.linear);
+    now = 500;
+    frame(0);
+
+    expect(el.style.transform).toContain("translate(50px, 100px)");
+    el.remove();
+  });
+});
+
 describe("fx — ease functions", () => {
   it("ease.linear", () => {
     expect(ease.linear(0)).toBe(0);

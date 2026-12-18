@@ -1,9 +1,29 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { store } from "../store";
 
+function memoryStorage(): Storage {
+  const m = new Map<string, string>();
+  return {
+    get length() {
+      return m.size;
+    },
+    clear: () => m.clear(),
+    getItem: (k) => (m.has(k) ? m.get(k)! : null),
+    key: (i) => Array.from(m.keys())[i] ?? null,
+    removeItem: (k) => void m.delete(k),
+    setItem: (k, v) => void m.set(k, String(v)),
+  };
+}
+
 beforeEach(() => {
-  localStorage.clear();
-  sessionStorage.clear();
+  Object.defineProperty(globalThis, "localStorage", {
+    value: memoryStorage(),
+    configurable: true,
+  });
+  Object.defineProperty(globalThis, "sessionStorage", {
+    value: memoryStorage(),
+    configurable: true,
+  });
 });
 
 describe("store()", () => {
@@ -21,6 +41,14 @@ describe("store()", () => {
       const s = store("local", "test_store:");
       s.set("token", "abc123");
       expect(s.get("token")).toBe("abc123");
+    });
+
+    it("round-trips strings that look like JSON", () => {
+      const s = store("local", "test_store:");
+      s.set("id", "42");
+      expect(s.get("id")).toBe("42");
+      s.set("flag", "true");
+      expect(s.get("flag")).toBe("true");
     });
 
     it("get() returns fallback when key missing", () => {
@@ -70,9 +98,9 @@ describe("store()", () => {
 
     it("ignores keys outside namespace", () => {
       const s = store("local", "test_store:");
-      localStorage.setItem("other", '"x"');
+      window.localStorage.setItem("other", '"x"');
       expect(s.all()).toEqual({});
-      localStorage.removeItem("other");
+      window.localStorage.removeItem("other");
     });
   });
 
@@ -88,9 +116,9 @@ describe("store()", () => {
     it("clear() with no namespace clears entire storage", () => {
       const s = store("local", "");
       s.set("a", 1);
-      localStorage.setItem("b", '"2"');
+      window.localStorage.setItem("b", '"2"');
       s.clear();
-      expect(localStorage.length).toBe(0);
+      expect(window.localStorage.length).toBe(0);
     });
   });
 
@@ -98,13 +126,15 @@ describe("store()", () => {
     it("uses sessionStorage when scope is 'session'", () => {
       const s = store("session", "test_store:");
       s.set("data", "session-value");
-      expect(sessionStorage.getItem("test_store:data")).toBe("session-value");
+      expect(window.sessionStorage.getItem("test_store:data")).toBe(
+        '"session-value"',
+      );
     });
 
     it("uses localStorage by default", () => {
       const s = store();
       s.set("key", "local-value");
-      expect(localStorage.getItem("key")).toBe("local-value");
+      expect(window.localStorage.getItem("key")).toBe('"local-value"');
     });
   });
 
@@ -112,7 +142,7 @@ describe("store()", () => {
     it("prefixes keys correctly", () => {
       const s = store("local", "myapp:");
       s.set("token", "secret");
-      expect(localStorage.getItem("myapp:token")).toBe("secret");
+      expect(window.localStorage.getItem("myapp:token")).toBe('"secret"');
     });
 
     it("strips prefix in all()", () => {

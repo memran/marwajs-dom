@@ -55,7 +55,6 @@ const SAFE_EXTRA_KEYS: (keyof RequestInit)[] = [
   "keepalive",
   "referrer",
   "referrerPolicy",
-  "signal",
 ];
 
 function safeExtra(extra: RequestInit | undefined): Partial<RequestInit> {
@@ -150,13 +149,18 @@ export function net(base?: string, init: NetInit = {}): Client {
     const url = join(_base, path) + qs(mergedQuery);
     const isFormData = body instanceof FormData;
     const isBlob = body instanceof Blob;
-    const isJSON =
-      body != null &&
-      typeof body !== "string" &&
-      !isFormData &&
-      !isBlob;
+    const isRaw =
+      isFormData ||
+      isBlob ||
+      body instanceof URLSearchParams ||
+      body instanceof ArrayBuffer ||
+      ArrayBuffer.isView(body);
+    const isJSON = body != null && typeof body !== "string" && !isRaw;
     const headers = new Headers(_headers);
     if (isJSON) headers.set("Content-Type", "application/json");
+    const signal = extra?.signal
+      ? AbortSignal.any([controller.signal, extra.signal])
+      : controller.signal;
     const init: RequestInit = {
       method,
       headers,
@@ -165,10 +169,8 @@ export function net(base?: string, init: NetInit = {}): Client {
           ? undefined
           : isJSON
             ? JSON.stringify(body)
-            : isBlob
-              ? body
-              : (body as any),
-      signal: controller.signal,
+            : (body as any),
+      signal,
       ...safeExtra(extra),
     };
     return { url, init, controller };

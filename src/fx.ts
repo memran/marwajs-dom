@@ -45,6 +45,7 @@ type FXState = {
   stop?: boolean;
   from?: Record<string, number>;
   to?: Record<string, number>;
+  cur?: Record<string, number>;
 };
 
 const FX = new WeakMap<Element, FXState>();
@@ -133,12 +134,13 @@ function write(el: HTMLElement, k: string, v: number) {
     return;
   }
   if (k === "x" || k === "y" || k === "scale" || k === "rotate") {
-    const st = FX.get(el) as FXState;
-    const f = st?.to || {};
-    const x = k === "x" ? v : (f.x ?? st?.from?.x ?? 0);
-    const y = k === "y" ? v : (f.y ?? st?.from?.y ?? 0);
-    const s = k === "scale" ? v : (f.scale ?? st?.from?.scale ?? 1);
-    const r = k === "rotate" ? v : (f.rotate ?? st?.from?.rotate ?? 0);
+    const st = FX.get(el);
+    if (st) (st.cur ??= { ...st.from })[k] = v;
+    const cur = st?.cur ?? {};
+    const x = cur.x ?? 0;
+    const y = cur.y ?? 0;
+    const s = cur.scale ?? 1;
+    const r = cur.rotate ?? 0;
     const existing = el.style.transform || "";
     const preserved = existing
       .replace(/translate\([^)]*\)\s*scale\([^)]*\)\s*rotate\([^)]*\)/g, "")
@@ -175,7 +177,7 @@ function tweenElement(
     from[k] = cur;
     dst[k] = t;
   }
-  const st: FXState = { from, to: dst, stop: false };
+  const st: FXState = { from, to: dst, cur: { ...from }, stop: false };
   FX.set(el, st);
 
   const start = now();
@@ -302,14 +304,6 @@ export function enableFx(): Promise<void> | void {
     });
   }
   return _patchPromise;
-}
-
-// Ambient typing for consumers (optional)
-declare global {
-  interface HTMLElement {
-    // no-op, reserved
-  }
-  interface DomFX {}
 }
 
 export type { Tweenable, Easing };

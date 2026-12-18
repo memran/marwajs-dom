@@ -254,12 +254,12 @@ All methods return `this` for chaining.
 const api = net("https://api.example.com", { timeout: 8000 })
 
 // HTTP methods
-const { data } = await api.get("/users/1").json()
-const { data } = await api.post("/users", { name: "Alice" }).json()
-const { data } = await api.put("/users/1", { name: "Bob" }).json()
-const { data } = await api.patch("/users/1", { name: "Carol" }).json()
+const { data } = await (await api.get("/users/1")).json()
+const { data } = await (await api.post("/users", { name: "Alice" })).json()
+const { data } = await (await api.put("/users/1", { name: "Bob" })).json()
+const { data } = await (await api.patch("/users/1", { name: "Carol" })).json()
 await api.del("/users/1")
-const { data } = await api.head("/users").json()
+const { data } = await (await api.head("/users")).json()
 
 // Query string
 api.get("/users", { page: 1, limit: 10, active: true })
@@ -267,13 +267,13 @@ api.get("/users", { page: 1, limit: 10, active: true })
 // null/undefined values are omitted
 
 // Response readers
-const { data } = await api.get("/users").json<User[]>()
-const { data } = await api.get("/raw").text()
-const { data } = await api.get("/file").blob()
-const { data } = await api.get("/bytes").bytes()
+const { data } = await (await api.get("/users")).json<User[]>()
+const { data } = await (await api.get("/raw")).text()
+const { data } = await (await api.get("/file")).blob()
+const { data } = await (await api.get("/bytes")).bytes()
 
 // ok() — throws if non-2xx
-await api.get("/posts/1").ok()  // throws on 404
+await (await api.get("/posts/1")).ok()  // throws on 404
 
 // Interceptors
 api.use(({ url, init }) => {           // before fetch — modify req
