@@ -7,7 +7,9 @@
 
 Fluent, **single-word**, chainable DOM utilities — plus optional add-ons for animations, storage, and networking.
 
-ESM-only, TypeScript, zero deps, tree-shake friendly.
+ESM + IIFE builds, TypeScript, zero deps, tree-shake friendly.
+
+[Live demo](https://memran.github.io/marwajs-dom/examples/) · [Coming from jQuery?](docs/jquery-migration.md)
 
 ---
 
@@ -15,6 +17,16 @@ ESM-only, TypeScript, zero deps, tree-shake friendly.
 
 ```bash
 npm i marwajs-dom
+```
+
+Or a script tag - the IIFE build exposes a `marwajs` global:
+
+```html
+<script src="https://unpkg.com/marwajs-dom"></script>
+<script>
+  const { dom, make, store, net, enableFx } = marwajs;
+  dom("#app").text("hello");
+</script>
 ```
 
 ## Core API — `import dom, { make } from "marwajs-dom"`

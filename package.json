@@ -40,6 +40,8 @@
     },
     "./package.json": "./package.json"
   },
+  "unpkg": "./dist/marwajs.iife.js",
+  "jsdelivr": "./dist/marwajs.iife.js",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -49,7 +51,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/build-iife.mjs",
     "clean": "rimraf dist",
     "dev": "tsc -w -p tsconfig.json",
     "prepare": "npm run build",
@@ -62,6 +64,7 @@
     "@types/node": "^22.19.17",
     "@typescript-eslint/eslint-plugin": "^8.58.1",
     "@typescript-eslint/parser": "^8.58.1",
+    "esbuild": "^0.28.2",
     "eslint": "^9.10.0",
     "happy-dom": "^21.0.4",
     "prettier": "^3.3.3",
